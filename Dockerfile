@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     git \
     vim \
+    unzip \
     openssh-server \
     sudo \
     ca-certificates \
@@ -32,7 +33,7 @@ RUN wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip -O /tmp
 # ============================================================
 # 1c. Maven 3.9.6
 # ============================================================
-RUN wget -q https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz -O /tmp/maven.tar.gz \
+RUN wget -q https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz -O /tmp/maven.tar.gz \
     && tar xzf /tmp/maven.tar.gz -C /opt \
     && rm /tmp/maven.tar.gz \
     && ln -s /opt/apache-maven-3.9.6/bin/mvn /usr/local/bin/mvn \
@@ -49,15 +50,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.9-venv \
     python3.9-dev \
     python3.9-distutils \
-    && curl -sS https://bootstrap.pypa.io/get-pip.py | python3.9 \
+    && curl -sS https://bootstrap.pypa.io/pip/3.9/get-pip.py | python3.9 \
     && ln -sf /usr/bin/python3.9 /usr/local/bin/python3 \
     && ln -sf /usr/bin/python3.9 /usr/local/bin/python \
     && python3 --version \
     && rm -rf /var/lib/apt/lists/*
 
 # Python基础包
-RUN python3 -m pip install --no-cache-dir --upgrade pip \
-    && python3 -m pip install --no-cache-dir \
+RUN python3 -m pip install --no-cache-dir --ignore-installed --upgrade pip \
+    && python3 -m pip install --no-cache-dir --retries 10 --timeout 120 --ignore-installed \
     requests \
     httpx \
     flask \

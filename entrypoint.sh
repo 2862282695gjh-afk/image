@@ -54,11 +54,8 @@ if [ -d /opt/ssh-keys ]; then
     chmod 600 /home/"$SSH_USER"/.ssh/authorized_keys 2>/dev/null || true
 fi
 
-# --- Start SSH daemon ---
+# --- Start SSH daemon in foreground ---
 echo "Starting SSH daemon on port 22..."
-/usr/sbin/sshd
-
-echo "SSH ready - connect as $SSH_USER@<host>:22"
 
 # --- Optionally start JAR ---
 if [ -n "$JAR_PATH" ] && [ -f "$JAR_PATH" ]; then
@@ -72,5 +69,5 @@ else
     echo "No JAR_PATH specified or file not found, running in SSH-only mode"
 fi
 
-# --- Keep container alive ---
-wait
+echo "SSH ready - connect as $SSH_USER@<host>:22"
+exec /usr/sbin/sshd -D
